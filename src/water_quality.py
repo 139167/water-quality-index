@@ -15,7 +15,7 @@ BASELINE_COLONIES = 100.0     # CFU/mL
 BASELINE_COLIFORM = 0.3       # MPN/100mL
 BASELINE_ECOLI = 0.3          # MPN/100mL
 
-THRESHOLD = 1.0               # WQI >= 1 不达标
+THRESHOLD = 1.0               # WQI > 1 视为不达标
 
 
 def _index(value: float, baseline: float) -> float:
@@ -55,9 +55,13 @@ def main():
 
     wqi = calculate_water(colonies, coliform, ecoli)
 
-    verdict = '不达标' if wqi >= THRESHOLD else '达标'
-    print(f'WQI = {wqi:.4f}  →  {verdict}')
-    return 0 if wqi < THRESHOLD else 1
+    # 恰好等于 1 表示三项都在基准线上，算达标；超过才算不达标
+    if wqi > THRESHOLD:
+        print(f'WQI = {wqi:.4f}  ->  不达标')
+        return 1
+
+    print(f'WQI = {wqi:.4f}  ->  达标')
+    return 0
 
 
 if __name__ == '__main__':
